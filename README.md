@@ -6,6 +6,8 @@ Turn your daily habits into a game. Check off **daily quests**, earn **XP**, lev
 
 It's a single HTML file: no account, no server, no install. Your data stays in your browser.
 
+**Live demo: [mufinking.github.io/Quest-tracker](https://mufinking.github.io/Quest-tracker/)**
+
 <img src="screenshots/dashboard.png" alt="Quest Tracker dashboard: streak, level, rank, daily quests and the last 28 days" width="800">
 
 ## Features

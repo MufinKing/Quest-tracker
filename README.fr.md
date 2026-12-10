@@ -6,6 +6,8 @@ Transforme tes habitudes quotidiennes en jeu. Coche tes **quêtes quotidiennes**
 
 C'est un seul fichier HTML : pas de compte, pas de serveur, rien à installer. Tes données restent dans ton navigateur.
 
+**Démo en ligne : [mufinking.github.io/Quest-tracker](https://mufinking.github.io/Quest-tracker/)**
+
 <img src="screenshots/dashboard.png" alt="Tableau de bord de Quest Tracker : série, niveau, rang, quêtes du jour et 28 derniers jours" width="800">
 
 ## Fonctionnalités
