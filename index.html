@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quest Tracker</title>
+<link rel="icon" type="image/png" href="quest-tracker-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#0b0b0c;--panel:#111113;--line:#222226;--tx:#ece8df;--mu:#8a867c;--ac:#d4af37;color-scheme:dark;--serif:ui-serif,"New York","Iowan Old Style","Palatino Linotype",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) radial-gradient(rgba(212,175,55,.2) 1px,transparent 1.4px) 0 0/22px 22px;color:var(--tx);font:15px/1.5 -apple-system,"SF Pro Text","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+main{position:relative;max-width:1020px;margin:0 auto;padding:40px 24px 80px;display:grid;gap:18px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+h1{grid-column:1/-1;margin:0 0 6px;padding-bottom:18px;border-bottom:1px solid var(--line);font:400 26px var(--serif);letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+h1 span{display:flex;align-items:center;gap:14px}h1 img{width:40px;height:40px}
+h1 small{font:12px -apple-system,sans-serif;letter-spacing:.08em;color:var(--mu)}
+h2{margin:0 0 14px;font:600 11px -apple-system,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mu)}
+.wide{grid-column:1/-1}
+.card{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:22px;will-change:transform}
+section.plain{border-top:1px solid var(--line);padding-top:26px}
+.hero{grid-column:1/-1;display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:16px}
+.lab{font:600 11px -apple-system,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mu);margin-bottom:12px}
+.num{font-family:var(--serif);font-weight:400;line-height:.92;letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums}
+.num.xl{font-size:clamp(84px,13vw,136px);color:var(--ac);display:flex;align-items:center;gap:.1em}
+.num.xl .fl{font-size:.72em;line-height:1;display:inline-block}
+.num.lg{font-size:clamp(56px,8vw,84px)}
+.num.rk{font-size:clamp(32px,4.4vw,46px);letter-spacing:-.01em;line-height:1.1}
+.sub{color:var(--mu);font-size:13px;margin-top:12px}.sub.dim{margin-top:2px}
+.frz{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--mu);font-size:13px;display:flex;align-items:center;gap:8px}.frz button{padding:0 9px}
+.bar{height:2px;background:var(--line);margin-top:16px}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row label{flex:1;cursor:pointer;display:flex;gap:12px;align-items:center}
+.row.done label span{text-decoration:line-through;color:var(--mu)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;border:1px solid #4a463c;border-radius:50%;display:grid;place-content:center;cursor:pointer;transition:.2s;background:transparent;padding:0}
+input[type=checkbox]:hover{border-color:var(--ac)}
+input[type=checkbox]:checked{background:var(--ac);border-color:var(--ac)}
+input[type=checkbox]:checked::after{content:"";width:4px;height:8px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.xp{color:var(--ac);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{font-size:12px;color:var(--mu);white-space:nowrap}
+.empty{color:var(--mu);font-size:13px;padding:8px 0}
+button,input[type=text],input[type=number],input[type=date],select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:2px;padding:7px 12px;transition:border-color .2s,color .2s}
+button{cursor:pointer;background:transparent}button:hover{border-color:var(--ac);color:var(--ac)}
+.x{border:0;color:var(--mu);padding:2px 6px}
+.add{display:flex;gap:8px;margin-top:14px}.add input[type=text]{flex:1;min-width:0}.add input[type=number]{width:70px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.filters button.on{border-color:var(--ac);color:var(--ac)}.filters select{margin-left:auto}
+.cats{margin-top:22px}.cats summary{cursor:pointer;width:max-content;font:600 11px -apple-system,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mu)}.cats summary:hover{color:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:2px;padding:2px 2px 2px 10px;font-size:13px}
+.add input[type=text].emo{flex:0 0 64px;text-align:center}
+.cats .add input[type=text]:not(.emo){flex:1 1 0}
+.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:5px}
+.heat div{aspect-ratio:1;border-radius:2px;background:#19191c}
+.heat div.t{outline:1px solid var(--ac);outline-offset:1px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ctl label{color:var(--mu);font-size:13px;display:flex;gap:8px;align-items:center}
+.tip{color:var(--mu);font-size:13px;min-height:20px;margin-bottom:4px}.tip b{color:var(--ac);font-family:var(--serif);font-size:16px;font-weight:400}
+svg.ch{width:100%;height:auto;display:block;touch-action:pan-y}
+svg.ch text{fill:var(--mu);font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 4px;border-bottom:1px solid var(--line);color:var(--mu)}tr.me td{color:var(--ac)}
+.foot{grid-column:1/-1;display:flex;gap:10px;color:var(--mu);font-size:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes flame{0%{transform:scale(1) rotate(0)}30%{transform:scale(1.9) rotate(-14deg)}60%{transform:scale(1.35) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+.pop{display:inline-block;animation:pop .6s ease}
+.flame{display:inline-block;animation:flame .9s ease}
+@media(prefers-reduced-motion:reduce){.pop,.flame{animation:none!important}}
+@media(max-width:760px){main,.hero{grid-template-columns:minmax(0,1fr)}.add{flex-wrap:wrap}.add input[type=text]{flex-basis:100%}.add button{margin-left:auto}}
+/* quest completion: checkbox pop + spark burst + daily bar glow */
+.spark{position:fixed;left:0;top:0;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--ac);box-shadow:0 0 6px rgba(212,175,55,.9);pointer-events:none;z-index:10;animation:burst .7s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes burst{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.cpop{animation:cpop .35s ease}
+@keyframes cpop{50%{transform:scale(1.35)}}
+.bar i{transition:width .7s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.bar.lit i{box-shadow:0 0 10px 1px rgba(212,175,55,.8)}@media(pointer:coarse){.x,.frz button{min-width:44px;min-height:44px}input[type=checkbox]{width:24px;height:24px}.row label{min-height:44px}}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 30%,var(--bg) 100%)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<input type="file" id="imp" accept=".json" hidden>
+<script>
+const KEY='quest-tracker-v1',VER=2,THRESH=0.7;
+const RANKS=[[0,'Iron','⚙️'],[700,'Bronze','🥉'],[900,'Silver','🥈'],[1100,'Gold','🥇'],[1300,'Platinum','💠'],[1500,'Diamond','💎'],[1700,'Immortal','👑'],[1900,'Radiant','☀️']];
+const METRICS={xp:'Daily XP',cum:'Total XP',pct:'Completion %',elo:'Elo',streak:'Streak'};
+const RANGES={7:'7 days',30:'30 days',90:'3 months',365:'1 year',all:'All time',custom:'Custom'};
+const $=id=>document.getElementById(id);
+const iso=d=>d.toLocaleDateString('en-CA');
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// A fresh install starts blank: no quests, no goals.
+const DEFAULT={quests:[],goals:[],cats:[{n:'School',i:'📚'},{n:'Personal',i:'🎯'},{n:'Movies',i:'🎬'}],xp:0,streak:0,best:0,freezes:1,elo:1000,hist:{},closed:null,nid:1,v:VER};
+const DAY=/^\d{4}-\d\d-\d\d$/;
+// Validates saved/imported data and coerces every field to its expected type (throws if unusable).
+function norm(o){
+ if(!o||typeof o!=='object'||!Array.isArray(o.quests)||!Array.isArray(o.goals))throw Error('bad data');
+ const s={...structuredClone(DEFAULT),...o,v:VER};
+ for(const k of ['xp','streak','best','freezes','elo','nid'])s[k]=Math.max(0,Math.round(+s[k]||0));
+ s.quests=o.quests.map(q=>({id:+q.id||0,t:String(q.t??''),xp:+q.xp||0}));
+ s.goals=o.goals.map(g=>({id:+g.id||0,t:String(g.t??''),xp:+g.xp||0,cat:String(g.cat??''),done:!!g.done,on:DAY.test(g.on)?g.on:undefined}));
+ s.cats=(Array.isArray(o.cats)?o.cats:DEFAULT.cats).map(c=>({n:String(c&&c.n||'').trim(),i:String(c&&c.i||'')})).filter(c=>c.n);
+ for(const g of s.goals)if(g.cat&&!s.cats.some(c=>c.n===g.cat))s.cats.push({n:g.cat,i:''}); // older backups: keep every category in use
+ s.hist={};
+ for(const[k,h]of Object.entries(o.hist&&typeof o.hist==='object'?o.hist:{}))
+  if(DAY.test(k)&&h&&Array.isArray(h.d))s.hist[k]={d:h.d.map(Number),n:+h.n||0,xp:h.xp==null?undefined:+h.xp||0,elo:h.elo==null?undefined:+h.elo||0,s:h.s==null?undefined:+h.s||0};
+ if(!DAY.test(s.closed))s.closed=null;
+ s.nid=Math.max(s.nid,1,...s.quests.map(q=>q.id+1),...s.goals.map(g=>g.id+1));
+ return s;
+}
+let S;
+{let raw=null;
+ try{raw=localStorage.getItem(KEY);S=raw?norm(JSON.parse(raw)):structuredClone(DEFAULT)}
+ catch(e){S=structuredClone(DEFAULT);try{localStorage.setItem(KEY+'-corrupt',raw)}catch(_){}}} // keep unreadable data instead of overwriting it
+let warned=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned){warned=true;alert('Could not save your data (storage full or blocked). Export a backup now.')}}};
+
+function closeDays(){
+ const y=addDays(today(),-1);
+ if(!S.closed){S.closed=y;return}
+ while(S.closed<y){
+  const d=addDays(S.closed,1),h=S.hist[d];
+  const pct=h&&h.n?h.d.length/h.n:0;
+  if(pct>=THRESH){S.streak++;S.best=Math.max(S.best,S.streak);if(S.streak%7===0)S.freezes++}
+  else if(S.freezes>0)S.freezes--;
+  else S.streak=0;
+  S.elo=Math.max(0,S.elo+(pct>=1?30:pct>=THRESH?15:pct>=.5?0:-20));
+  const r=S.hist[d]||(S.hist[d]={d:[],n:0,xp:0});r.elo=S.elo;r.s=S.streak; // history for the charts
+  S.closed=d;
+ }
+}
+const day=()=>{const t=today();const h=S.hist[t]||(S.hist[t]={d:[],n:0,xp:0});h.n=S.quests.length;if(h.xp==null)h.xp=0;return h};
+const dayXP=d=>{const h=S.hist[d];if(!h)return 0;if(h.xp!=null)return h.xp;return h.d.reduce((a,id)=>a+((S.quests.find(q=>q.id===id)||{}).xp||0),0)};
+const dayPct=()=>S.quests.length?day().d.length/S.quests.length:0;
+const liveStreak=()=>S.streak+(S.quests.length&&dayPct()>=THRESH?1:0); // today counts as soon as it hits the threshold
+const level=xp=>Math.floor(Math.sqrt(xp/50))+1;
+const lvlStart=l=>50*(l-1)**2;
+const rank=e=>{let i=0;RANKS.forEach((r,k)=>{if(e>=r[0])i=k});return i};
+let CATOPEN=false,FILTER=null,// null = all goals, '' = goals without a category
+SORT='default',CH={m:'xp',r:'30',from:'',to:'',sm:false},PW=null;
+
+/* ---------- effects ---------- */
+function anim(id,cls){const e=$(id);if(e){e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls)}}
+
+// Runs an action, re-renders, then plays whatever animations apply.
+// Gold spark burst around a screen point. Plays even with "Reduce motion" on (owner's choice).
+function sparks(x,y){
+ for(let k=0;k<12;k++){
+  const a=k/12*Math.PI*2+Math.random()*.4,d=18+Math.random()*22,s=document.createElement('div');
+  s.className='spark';s.style.left=x+'px';s.style.top=y+'px';
+  s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');
+  document.body.appendChild(s);setTimeout(()=>s.remove(),750);
+ }
+}
+// Rolls the XP counter in the Level card up to its new value.
+function rollXP(from){
+ const e=$('s-xpn'),to=S.xp,t0=performance.now();if(!e)return;
+ const step=t=>{const k=Math.min(1,(t-t0)/450);e.textContent=Math.round(from+(to-from)*(1-(1-k)**3));if(k<1&&e.isConnected)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+function act(fn,el){
+ const key=el&&el.getAttribute('onchange'); // render() replaces el; find its twin afterwards
+ const x0=S.xp,s0=liveStreak();
+ fn();save();render();
+ if(S.xp>x0){
+  anim('s-xp','pop');rollXP(x0);
+  const cb=key&&document.querySelector(`[onchange="${key}"]`);
+  if(cb){cb.classList.add('cpop');const r=cb.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2)}
+  if(key&&key.startsWith('toggleQuest')){const b=$('dbar');b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),700)}
+ }
+ if(liveStreak()>s0){anim('s-flame','flame');anim('s-streak','pop')}
+}
+
+/* ---------- actions ---------- */
+// Adds XP, booked on day d (defaults to today; falls back to today if that day has no history).
+function gain(n,d){const h=d&&d!==today()&&S.hist[d]||day();const before=S.xp;S.xp=Math.max(0,S.xp+n);h.xp=Math.max(0,(h.xp||0)+(S.xp-before))}
+const xpIn=(id,def)=>Math.max(1,Math.round(+$(id).value||def));
+function toggleQuest(id,el){
+ const h=day(),q=S.quests.find(q=>q.id===id);
+ act(()=>{const i=h.d.indexOf(id);if(i>=0){h.d.splice(i,1);gain(-q.xp)}else{h.d.push(id);gain(q.xp)}},el);
+}
+function toggleGoal(id,el){
+ const g=S.goals.find(g=>g.id===id);
+ act(()=>{if(g.done){g.done=false;gain(-g.xp,g.on);delete g.on}else{g.done=true;g.on=today();gain(g.xp)}},el);
+}
+function addQuest(){const t=$('q_t').value.trim();if(!t)return;S.quests.push({id:S.nid++,t,xp:xpIn('q_x',10)});$('q_t').value=$('q_x').value='';save();render()}
+function addGoal(){const t=$('g_t').value.trim();if(!t)return;S.goals.push({id:S.nid++,t,xp:xpIn('g_x',20),cat:$('g_c').value,done:false});$('g_t').value=$('g_x').value='';save();render()}
+function delQuest(id){if(confirm('Delete this daily quest?')){S.quests=S.quests.filter(q=>q.id!==id);const h=day();h.d=h.d.filter(x=>x!==id);save();render()}}
+function delGoal(id){const g=S.goals.find(g=>g.id===id);if(confirm('Delete this goal?')){if(g.done)gain(-g.xp,g.on);S.goals=S.goals.filter(g=>g.id!==id);save();render()}}
+function freeze(n){S.freezes=Math.max(0,S.freezes+n);save();render()}
+function setF(f){FILTER=f;render()}
+const catIcon=n=>(S.cats.find(c=>c.n===n)||{}).i||'';
+function addCat(){
+ const n=$('c_n').value.trim();if(!n)return;
+ if(S.cats.some(c=>c.n.toLowerCase()===n.toLowerCase()))return alert('This category already exists.');
+ S.cats.push({n,i:$('c_i').value.trim()});$('c_n').value=$('c_i').value='';save();render();
+}
+function delCat(n){
+ const k=S.goals.filter(g=>g.cat===n).length;
+ if(!confirm(`Delete the category "${n}"?`+(k?`\n${k} goal${k>1?'s':''} will be left without a category.`:'')))return;
+ S.cats=S.cats.filter(c=>c.n!==n);S.goals.forEach(g=>{if(g.cat===n)g.cat=''});save();render();
+}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='quest-tracker-backup-'+today()+'.json';a.click()}
+imp.onchange=()=>{const f=imp.files[0];if(!f)return;f.text().then(t=>{let s;try{s=norm(JSON.parse(t))}catch(e){return alert('Invalid backup file')}S=s;closeDays();save();render()});imp.value=''};
+function resetAll(){if(confirm('Erase ALL your data and start from a blank app?\nExport a backup first if you want to keep it.')){S=structuredClone(DEFAULT);closeDays();save();render()}}
+
+/* ---------- chart ---------- */
+function series(){
+ const t=today(),keys=Object.keys(S.hist).sort(),min=addDays(t,-3650);
+ let start=CH.r==='all'?(keys[0]||addDays(t,-6)):CH.r==='custom'?(CH.from||addDays(t,-29)):addDays(t,-(+CH.r-1));
+ let end=CH.r==='custom'&&CH.to?CH.to:t;
+ if(end>t)end=t;if(start<min)start=min;if(start>end)start=end;
+ let cum=S.xp-keys.reduce((a,k)=>a+dayXP(k),0),elo=null,st=null;
+ const out=[],first=keys.length&&keys[0]<start?keys[0]:start;
+ for(let d=first;d<=end;d=addDays(d,1)){
+  const h=S.hist[d],x=dayXP(d);cum+=x;
+  if(h&&h.elo!=null){elo=h.elo;st=h.s}
+  if(d===t){elo=S.elo;st=liveStreak()}
+  if(d>=start)out.push({d,xp:x,cum,pct:h&&h.n?h.d.length/h.n*100:0,elo,streak:st});
+ }
+ return out;
+}
+const W=700,H=240,PL=46,PR=12,PT=14,PB=26;
+let PTS=[];
+function chartSVG(){
+ const m=CH.m,raw=series();let vals=raw.map(p=>p[m]);
+ if(CH.sm&&(m==='xp'||m==='pct'))vals=vals.map((_,i)=>{const s=vals.slice(Math.max(0,i-6),i+1);return s.reduce((a,b)=>a+b,0)/s.length});
+ PTS=raw.map((p,i)=>({d:p.d,v:vals[i]})).filter(p=>p.v!=null);
+ const n=PTS.length;if(!n)return '<div class="empty">No data for this range yet.</div>';
+ const v=PTS.map(p=>p.v),zero=m==='xp'||m==='pct'||m==='streak';
+ let lo=zero?0:Math.min(...v),hi=Math.max(...v);
+ if(hi===lo)hi=lo+1;
+ const pad=(hi-lo)*.1;if(!zero)lo=Math.max(0,lo-pad);hi+=pad;
+ const X=i=>n>1?PL+i*(W-PL-PR)/(n-1):(PL+W-PR)/2,Y=x=>H-PB-(x-lo)/(hi-lo)*(H-PT-PB);
+ PTS.forEach((p,i)=>{p.x=X(i);p.y=Y(p.v)});
+ const line=PTS.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+ const area=line+` L${PTS[n-1].x.toFixed(1)} ${H-PB} L${PTS[0].x.toFixed(1)} ${H-PB}Z`;
+ const fy=x=>hi-lo<10?x.toFixed(1):Math.round(x);
+ let grid='';for(let k=0;k<=4;k++){const val=lo+(hi-lo)*k/4,y=Y(val);grid+=`<line x1="${PL}" x2="${W-PR}" y1="${y}" y2="${y}" stroke="#1f1f23"/><text x="${PL-6}" y="${y+4}" text-anchor="end">${fy(val)}</text>`}
+ const cnt=Math.min(6,n);let xl='';
+ for(let k=0;k<cnt;k++){const i=cnt>1?Math.round(k*(n-1)/(cnt-1)):0,d=PTS[i].d;
+  const lab=n>120?new Date(d+'T12:00:00').toLocaleDateString('en-GB',{month:'short',year:'2-digit'}):d.slice(8)+'/'+d.slice(5,7);
+  xl+=`<text x="${PTS[i].x}" y="${H-8}" text-anchor="${k==0?'start':k==cnt-1?'end':'middle'}">${lab}</text>`}
+ const dots=n<=45?PTS.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3" fill="#d4af37"/>`).join(''):'';
+ return `<svg class="ch" id="cs" viewBox="0 0 ${W} ${H}" onmousemove="chartMove(event)" onmouseleave="chartTip(${n-1})" ontouchmove="chartMove(event.touches[0])">
+ <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4af37" stop-opacity=".35"/><stop offset="1" stop-color="#d4af37" stop-opacity="0"/></linearGradient></defs>
+ ${grid}${xl}<path d="${area}" fill="url(#gr)"/><path d="${line}" fill="none" stroke="#d4af37" stroke-width="2.5" stroke-linejoin="round"/>${dots}
+ <line id="hl" y1="${PT}" y2="${H-PB}" stroke="#8a867c" stroke-dasharray="3 3"/><circle id="hd" r="5" fill="#0b0b0c" stroke="#d4af37" stroke-width="2.5"/></svg>`;
+}
+function chartTip(i){
+ const p=PTS[i];if(!p||!$('tip'))return;
+ const dt=new Date(p.d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+ const val=CH.m==='pct'?Math.round(p.v)+'%':CH.m==='xp'&&!CH.sm||CH.m!=='xp'&&CH.m!=='pct'?Math.round(p.v):p.v.toFixed(1);
+ $('tip').innerHTML=dt+' · <b>'+val+'</b> '+METRICS[CH.m].toLowerCase();
+ $('hl').setAttribute('x1',p.x);$('hl').setAttribute('x2',p.x);$('hd').setAttribute('cx',p.x);$('hd').setAttribute('cy',p.y);
+}
+function chartMove(e){
+ const s=$('cs').getBoundingClientRect(),x=(e.clientX-s.left)/s.width*W;
+ let b=0;PTS.forEach((p,i)=>{if(Math.abs(p.x-x)<Math.abs(PTS[b].x-x))b=i});chartTip(b);
+}
+const setCH=(k,v)=>{CH[k]=v;render()};
+
+/* ---------- render ---------- */
+function render(){
+ if(S.closed!==addDays(today(),-1)){closeDays();save()} // tab left open past midnight
+ const hasNone=S.goals.some(g=>!g.cat);
+ if(FILTER===''&&!hasNone||FILTER&&!S.cats.some(c=>c.n===FILTER))FILTER=null; // filtered category no longer exists
+ const keep=['q_t','q_x','g_t','g_x','g_c','c_i','c_n'].map(id=>[id,$(id)?$(id).value:null]),foc=document.activeElement&&document.activeElement.id;
+ const h=day(),n=S.quests.length,done=h.d.length,pct=n?Math.round(done/n*100):0;
+ const L=level(S.xp),a=lvlStart(L),b=lvlStart(L+1),lp=Math.round((S.xp-a)/(b-a)*100);
+ const ri=rank(S.elo),r=RANKS[ri],nx=RANKS[ri+1];
+ const rp=nx?Math.round((S.elo-r[0])/(nx[0]-r[0])*100):100;
+ const live=liveStreak(),best=Math.max(S.best,live),need=Math.max(0,Math.ceil(THRESH*n)-done);
+ const prev=PW||{lp,rp,pct};PW={lp,rp,pct}; // bars animate from their previous width
+ const cells=[];let kept=0;
+ for(let i=27;i>=0;i--){
+  const d=addDays(today(),-i),x=S.hist[d],p=x&&x.n?x.d.length/x.n:0;if(p>=THRESH)kept++;
+  cells.push(`<div class="${i?'':'t'}" title="${d}: ${Math.round(p*100)}%" style="${p?`background:rgba(212,175,55,${.2+p*.8})`:''}"></div>`);
+ }
+ const cmp={default:()=>0,xp:(x,y)=>y.xp-x.xp,name:(x,y)=>x.t.localeCompare(y.t)}[SORT];
+ const gl=done=>{
+  const list=S.goals.filter(g=>g.done===done&&(FILTER===null||g.cat===FILTER)).sort(cmp);
+  return list.map(g=>`<div class="row ${g.done?'done':''}"><label><input type="checkbox" ${g.done?'checked':''} onchange="toggleGoal(${g.id},this)"><span>${esc(g.t)}</span></label>${g.cat?`<span class="tag">${esc(catIcon(g.cat))} ${esc(g.cat)}</span>`:''}<span class="xp">${g.xp} XP</span><button class="x" aria-label="Delete goal: ${esc(g.t)}" onclick="delGoal(${g.id})">✕</button></div>`).join('')||'<div class="empty">Nothing here yet.</div>';
+ };
+ const open=S.goals.filter(g=>!g.done).length;
+ const opt=(o,cur)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${String(k)===String(cur)?'selected':''}>${l}</option>`).join('');
+ app.innerHTML=`
+ <h1><span><img src="quest-tracker-icon.png" alt="">Quest Tracker</span><small>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></h1>
+ <div class="hero">
+  <div class="card tilt" data-tilt="4">
+   <div class="lab">Streak</div>
+   <div class="num xl"><span id="s-flame" class="fl">🔥</span><span id="s-streak">${live}</span></div>
+   <div class="sub">${live==1?'day':'days'} in a row · best ${best}</div>
+   <div class="sub dim">${n?(need?need+' more quest'+(need==1?'':'s')+' to count today':'✓ Today counted'):'Add quests to start'}</div>
+   <div class="frz">❄️ ${S.freezes} freeze${S.freezes==1?'':'s'} <button aria-label="Remove a freeze" onclick="freeze(-1)">−</button><button aria-label="Add a freeze" onclick="freeze(1)">+</button></div>
+  </div>
+  <div class="card tilt" data-tilt="7">
+   <div class="lab">Level</div>
+   <div class="num lg" id="s-xp">${L}</div>
+   <div class="sub"><span id="s-xpn">${S.xp}</span> XP · ${b-S.xp} to next</div>
+   <div class="bar"><i data-w="${lp}" style="width:${prev.lp}%"></i></div>
+  </div>
+  <div class="card tilt" data-tilt="7">
+   <div class="lab">Rank</div>
+   <div class="num rk">${r[2]} ${r[1]}</div>
+   <div class="sub">Elo ${S.elo}${nx?' · '+(nx[0]-S.elo)+' to '+nx[1]:' · max rank'}</div>
+   <div class="bar"><i data-w="${rp}" style="width:${prev.rp}%"></i></div>
+  </div>
+ </div>
+ <section class="card tilt" data-tilt="2">
+  <h2>Daily quest · ${pct}%${pct==100?' · complete':''}</h2>
+  <div class="bar" id="dbar"><i data-w="${pct}" style="width:${prev.pct}%"></i></div>
+  ${S.quests.map(q=>`<div class="row ${h.d.includes(q.id)?'done':''}"><label><input type="checkbox" ${h.d.includes(q.id)?'checked':''} onchange="toggleQuest(${q.id},this)"><span>${esc(q.t)}</span></label><span class="xp">${q.xp} XP</span><button class="x" aria-label="Delete quest: ${esc(q.t)}" onclick="delQuest(${q.id})">✕</button></div>`).join('')||'<div class="empty">No daily quests yet. Add your first habit below.</div>'}
+  <form class="add" onsubmit="addQuest();return false"><input type="text" id="q_t" placeholder="New daily quest (emoji welcome)" aria-label="New daily quest"><input type="number" id="q_x" placeholder="XP" min="1" aria-label="Quest XP"><button>Add</button></form>
+ </section>
+ <section class="card tilt" data-tilt="2">
+  <h2>Last 28 days</h2>
+  <div class="heat" role="img" aria-label="${kept} of the last 28 days counted toward the streak">${cells.join('')}</div>
+  <h2 style="margin-top:20px">Ranks</h2>
+  <table>${RANKS.map((x,i)=>`<tr class="${i==ri?'me':''}"><td>${x[2]} ${x[1]}</td><td>${x[0]}${RANKS[i+1]?' – '+RANKS[i+1][0]:'+'}</td></tr>`).join('')}</table>
+ </section>
+ <section class="wide plain">
+  <h2>Progress</h2>
+  <div class="ctl">
+   <select aria-label="Metric" onchange="setCH('m',this.value)">${opt(METRICS,CH.m)}</select>
+   <select aria-label="Date range" onchange="setCH('r',this.value)">${opt(RANGES,CH.r)}</select>
+   ${CH.r==='custom'?`<input type="date" aria-label="From" value="${CH.from}" max="${today()}" onchange="setCH('from',this.value)"> → <input type="date" aria-label="To" value="${CH.to}" max="${today()}" onchange="setCH('to',this.value)">`:''}
+   ${CH.m==='xp'||CH.m==='pct'?`<label><input type="checkbox" ${CH.sm?'checked':''} onchange="setCH('sm',this.checked)"> 7-day average</label>`:''}
+  </div>
+  <div class="tip" id="tip"></div>
+  ${chartSVG()}
+ </section>
+ <section class="wide plain">
+  <div class="filters"><h2 style="margin:0 8px 0 0">Goals · ${open} open</h2>
+   <button class="${FILTER===null?'on':''}" onclick="setF(null)">🗂️ All</button>
+   ${S.cats.map(c=>`<button class="${FILTER===c.n?'on':''}" data-f="${esc(c.n)}" onclick="setF(this.dataset.f)">${esc(c.i)} ${esc(c.n)}</button>`).join('')}
+   ${hasNone?`<button class="${FILTER===''?'on':''}" onclick="setF('')">No category</button>`:''}
+   <select aria-label="Sort goals" onchange="SORT=this.value;render()">${opt({default:'Sort: original',xp:'Sort: XP high → low',name:'Sort: A → Z'},SORT)}</select>
+  </div>
+  ${gl(false)}
+  <form class="add" onsubmit="addGoal();return false"><input type="text" id="g_t" placeholder="New goal" aria-label="New goal"><select id="g_c" aria-label="Goal category"><option value="">No category</option>${S.cats.map(c=>`<option value="${esc(c.n)}">${esc(c.i)} ${esc(c.n)}</option>`).join('')}</select><input type="number" id="g_x" placeholder="XP" min="1" aria-label="Goal XP"><button>Add</button></form>
+  <h2 style="margin-top:22px">Completed</h2>
+  ${gl(true)}
+  <details class="cats" ${CATOPEN?'open':''} ontoggle="CATOPEN=this.open"><summary>Manage categories</summary>
+   <div class="chips">${S.cats.map(c=>`<span class="chip">${esc(c.i)} ${esc(c.n)}<button class="x" data-c="${esc(c.n)}" aria-label="Delete category: ${esc(c.n)}" onclick="delCat(this.dataset.c)">✕</button></span>`).join('')||'<span class="empty">No categories yet.</span>'}</div>
+   <form class="add" onsubmit="addCat();return false"><input type="text" class="emo" id="c_i" placeholder="🙂" maxlength="8" aria-label="Category emoji (optional)"><input type="text" id="c_n" placeholder="New category" maxlength="30" aria-label="New category name"><button>Add</button></form>
+  </details>
+ </section>
+ <div class="foot"><button onclick="exportData()">Export backup</button><button onclick="imp.click()">Import backup</button><button onclick="resetAll()">Reset</button><span>Day ≥70% keeps the streak (else a freeze is used) · Elo: 100% +30, ≥70% +15, ≥50% 0, below −20</span></div>`;
+ keep.forEach(([id,v])=>{const e=$(id);if(v!=null&&e){e.value=v;if(e.selectedIndex<0)e.selectedIndex=0}}); // a deleted category falls back to "No category"if(foc&&$(foc))$(foc).focus(); // typed text survives re-renders
+ if(PTS.length)chartTip(PTS.length-1);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%')));
+}
+/* card tilt */
+let TC=null;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const untilt=c=>{if(c&&c.isConnected){c.style.transition='transform .5s ease';c.style.transform=''}};
+document.addEventListener('mousemove',e=>{
+ const c=e.target.closest?e.target.closest('.tilt'):null;
+ if(TC&&TC!==c)untilt(TC);
+ TC=c;if(!c||reduce)return;
+ const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,m=+c.dataset.tilt||4;
+ c.style.transition='transform .1s ease-out';
+ c.style.transform=`perspective(900px) rotateX(${((.5-y)*m).toFixed(2)}deg) rotateY(${((x-.5)*m).toFixed(2)}deg)`;
+});
+document.documentElement.addEventListener('mouseleave',()=>{untilt(TC);TC=null});
+closeDays();save();render();
+</script>
+</body>
+</html>
